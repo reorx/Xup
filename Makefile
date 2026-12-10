@@ -1,4 +1,4 @@
-.PHONY: build cli app run install install-cli uninstall-cli test clean
+.PHONY: build cli app run DEV install install-cli uninstall-cli test clean
 
 APP = build/Xup.app
 CLI_LINK = $(HOME)/.local/bin/xup
@@ -13,6 +13,15 @@ app:
 	./scripts/build-app.sh
 
 run: app
+	open $(APP)
+
+# 开发：构建 App，退出正在运行的 Xup（否则 open 只会把旧实例调到前台），再启动新构建
+DEV: app
+	@if pgrep -x Xup >/dev/null; then \
+		echo "退出正在运行的 Xup…"; \
+		pkill -x Xup; \
+		for i in 1 2 3 4 5 6 7 8 9 10; do pgrep -x Xup >/dev/null || break; sleep 0.5; done; \
+	fi
 	open $(APP)
 
 install: app install-cli
